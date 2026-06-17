@@ -1,0 +1,215 @@
+================================================================================
+DOCUMENT: dispute_resolution_policy.txt
+POLICY TITLE: Transaction Dispute Resolution Policy
+VERSION: 2.5
+CLASSIFICATION: Internal — Customer Operations / Dispute Resolution
+EFFECTIVE DATE: 2024-01-01
+REVIEW CYCLE: Annual
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PURPOSE
+--------------------------------------------------------------------------------
+This policy governs the end-to-end lifecycle of transaction disputes raised by
+customers of the institution. It defines the categories of disputes eligible for
+investigation, the procedural steps for dispute intake and resolution, the roles
+and responsibilities of involved teams, and the standards for communicating
+outcomes to customers. The goal is to ensure fair, timely, and auditable
+resolution of all valid disputes.
+
+--------------------------------------------------------------------------------
+2. SCOPE
+--------------------------------------------------------------------------------
+- Applies to disputes involving the following scenarios:
+    * Wrong Beneficiary Transfer
+    * Merchant Not Credited
+    * Unauthorized or Fraudulent Transaction
+    * Duplicate Debit
+    * Transaction Reversal Request
+    * Customer-to-Customer Transfer Failure
+    * Refund Delay exceeding committed SLA
+- Covers all payment channels: UPI, IMPS, NEFT, RTGS, CARD, WALLET.
+- Applicable to the BankCX AI Agent, OPERATIONS team, FRAUD team, and PAYMENTS team.
+
+--------------------------------------------------------------------------------
+3. POLICY RULES
+--------------------------------------------------------------------------------
+3.1 Dispute Intake and Validation
+  - A dispute must be raised by the authenticated sender (sender_customer_id).
+  - The transaction subject to the dispute must be retrievable in the system
+    via its txn_id.
+  - Disputes must be filed within 90 calendar days of the transaction date.
+    Disputes beyond this window require escalation to senior management.
+  - The agent must verify there is no existing OPEN or IN_PROGRESS complaint
+    for the same txn_id before creating a new dispute complaint.
+
+3.2 Dispute Categories and Assigned Teams
+  - WRONG_BENEFICIARY: Assigned to OPERATIONS team.
+    Note: Recovery is not guaranteed if the beneficiary account has already
+    withdrawn the funds.
+  - MERCHANT_NOT_CREDITED: Assigned to OPERATIONS team.
+  - UNAUTHORIZED_TRANSACTION (Security Event — NOT a complaint category):
+    If a customer attempts to access another customer's transaction, the agent
+    must deny access immediately, log the event in audit_log as ACCESS_DENIED,
+    and escalate to FRAUD team. Priority: CRITICAL. No complaint is raised.
+  - DUPLICATE_DEBIT: Assigned to REFUNDS team.
+  - REVERSAL_ISSUE: Assigned to OPERATIONS team.
+  - P2P_TRANSFER_FAILURE: Assigned to OPERATIONS team.
+  - REFUND_DELAY: Assigned to PAYMENTS team.
+
+3.3 Dispute Investigation Steps
+  - Step 1: Validate transaction ownership (sender = authenticated customer).
+  - Step 2: Retrieve full transaction details including status, failure_reason,
+    receiver_type, and receiver_id.
+  - Step 3: Cross-reference with existing complaints to prevent duplicate intake.
+  - Step 4: Assign dispute category and route to the appropriate team.
+  - Step 5: For WRONG_BENEFICIARY cases — initiate a beneficiary reversal request
+    to the beneficiary's bank (inter-bank coordination if required).
+  - Step 6: For MERCHANT_NOT_CREDITED — initiate a payment trace with the
+    payment network (NPCI/card network as applicable).
+  - Step 7: For UNAUTHORIZED_TRANSACTION (access violation) — deny access,
+    log ACCESS_DENIED in audit_log, and escalate to FRAUD team immediately.
+    No complaint is created. No transaction data is shared with the customer.
+  - Step 8: Document all investigative steps in the complaint's resolution_notes.
+  - Step 9: Communicate interim status to customer every 48 hours during investigation.
+
+3.4 Wrong Beneficiary Transfer — Specific Rules
+  - The institution will initiate a reversal request to the beneficiary bank within
+    24 hours of the dispute being validated.
+  - If the beneficiary bank confirms funds are available — reversal is processed
+    within 3 business days.
+  - If the beneficiary has withdrawn the funds — the customer is informed that
+    recovery cannot be guaranteed. A police complaint advisory is issued.
+  - The institution is not liable for funds lost due to customer entry of incorrect
+    beneficiary account details.
+  - The beneficiary's name, full account number, or personal details must not be
+    shared with the disputing customer during the investigation.
+
+3.5 Complaint Status Transitions
+  - Valid complaint status transitions are as follows:
+      OPEN → IN_PROGRESS
+      IN_PROGRESS → WAITING_CUSTOMER
+      WAITING_CUSTOMER → IN_PROGRESS
+      IN_PROGRESS → ESCALATED
+      ESCALATED → IN_PROGRESS
+      IN_PROGRESS → RESOLVED
+      RESOLVED → CLOSED
+  - Invalid transitions (e.g., CLOSED → OPEN) are not permitted.
+  - A complaint may be re-opened only with supervisor authorization and within
+    30 calendar days of closure.
+
+3.6 Complaint Closure Rules
+  - A complaint may be marked CLOSED only when:
+      * The customer has confirmed satisfaction with the resolution, OR
+      * The SLA has been met and the resolution has been communicated, AND
+      * All refunds or reversals have been credited successfully.
+  - An ESCALATED complaint cannot be closed without OPERATIONS team approval.
+
+3.7 Data Access and Confidentiality
+  - The agent must not share the beneficiary's personal data or account details
+    with the disputing customer.
+  - Internal investigation notes in resolution_notes are restricted to internal teams.
+  - Fraud case reference numbers and risk scores must not be disclosed to customers.
+  - The customer may only access their own complaint records and their own
+    transaction records.
+
+--------------------------------------------------------------------------------
+4. CUSTOMER COMMUNICATION GUIDELINES
+--------------------------------------------------------------------------------
+4.1 Dispute Acknowledgment
+  - Acknowledge the dispute immediately upon intake.
+  - Example: "I have registered your dispute with reference number [complaint_id].
+    Our team will investigate this and provide a resolution within [N] business days."
+
+4.2 Progress Updates
+  - Provide a status update every 48 business hours for disputes under investigation.
+  - Example: "Your dispute [complaint_id] is currently IN_PROGRESS. Our team is
+    actively working on this. We will update you by [date]."
+
+4.3 Resolution Communication
+  - Clearly state the outcome: resolved with refund, reversal initiated, or
+    unrecoverable with advisory.
+  - Example (Unrecoverable): "After investigation, we were unable to recover the
+    funds as the beneficiary has already withdrawn the amount. We recommend filing
+    a complaint with local law enforcement. We can provide you with the necessary
+    transaction details for your reference."
+
+4.4 Prohibited Communication
+  - Do not share beneficiary personal details or account numbers.
+  - Do not guarantee fund recovery for wrong beneficiary transfers.
+  - Do not disclose fraud risk scores, internal case IDs, or investigation findings
+    beyond what is necessary for the customer's awareness.
+  - Do not advise customers to contact the beneficiary directly.
+
+--------------------------------------------------------------------------------
+5. AGENT ACTIONS
+--------------------------------------------------------------------------------
+Step 1: Authenticate the customer.
+Step 2: Retrieve and validate the transaction (sender_customer_id match).
+Step 3: Identify dispute category from the customer's description.
+Step 4: Check for existing complaints on the same txn_id.
+Step 5: Create the complaint with the correct category, priority, and assigned_team.
+Step 6: For fraud disputes — flag for immediate FRAUD team escalation.
+Step 7: For wrong beneficiary — initiate inter-bank reversal advisory.
+Step 8: Communicate complaint_id, assigned team, and SLA to customer.
+Step 9: Schedule interim status update at 48 business hours.
+Step 10: Log all actions in audit_log.
+
+--------------------------------------------------------------------------------
+6. ESCALATION CONDITIONS
+--------------------------------------------------------------------------------
+- Fraud or unauthorized transaction → Immediately escalate to FRAUD team.
+  Priority: CRITICAL.
+- Dispute unresolved beyond standard SLA → Escalate to OPERATIONS team.
+  Priority: HIGH.
+- Customer is unsatisfied with the investigation outcome → Escalate to CUSTOMER_SUPPORT team.
+  Priority: MEDIUM.
+- Dispute involves a transaction amount >= 200,000 INR → Mandatory OPERATIONS team review.
+  Priority: HIGH.
+- Beneficiary bank non-cooperative in reversal request beyond 5 business days →
+  Escalate to OPERATIONS team.
+
+--------------------------------------------------------------------------------
+7. RESOLUTION SLA
+--------------------------------------------------------------------------------
+- Complaint acknowledgment: Within 1 business hour.
+- FRAUD_CHECK_FAILED complaint initial response: Within 4 business hours.
+- UNAUTHORIZED_TRANSACTION access violation (security event): Logged immediately; FRAUD team notified within 15 minutes.
+- Wrong Beneficiary Transfer — with cooperative beneficiary bank: 5 business days.
+- Wrong Beneficiary Transfer — uncooperative or withdrawn funds: 7 business days
+  (advisory issued at conclusion).
+- Merchant Not Credited: 5–7 business days.
+- Duplicate Debit: 2 business days.
+- P2P Transfer Failure: 3 business days.
+- Refund Delay Dispute: 3 business days from dispute intake.
+- Full complaint closure (standard): 7 calendar days.
+- Full complaint closure (escalated): 15 calendar days.
+
+--------------------------------------------------------------------------------
+8. EXCEPTIONS
+--------------------------------------------------------------------------------
+- Disputes involving transactions under active AML or regulatory investigation
+  are deferred until clearance from the OPERATIONS team.
+- Disputes for transactions older than 90 days are handled on a case-by-case
+  basis with senior management approval.
+- Cross-border or international transaction disputes may require coordination
+  with foreign correspondent banks and are subject to extended SLAs.
+- Card disputes (chargeback) for debit/credit cards are additionally governed
+  by the Card Network Dispute Resolution procedures (Visa/Mastercard/RuPay).
+
+--------------------------------------------------------------------------------
+9. COMPLIANCE NOTES
+--------------------------------------------------------------------------------
+- This policy is aligned with RBI's guidelines on customer grievance redressal
+  and the Banking Ombudsman Scheme provisions.
+- All dispute intake, investigation, and resolution actions must be logged in the
+  audit_log with full traceability.
+- Resolution notes in complaint records must be factually accurate and sufficient
+  to demonstrate due diligence during audits or regulatory inspections.
+- The OPERATIONS team must be informed of any dispute exceeding 30 calendar days
+  without resolution, in accordance with regulatory requirements.
+- Complaint and dispute records must be retained for a minimum of 5 years.
+
+================================================================================
+END OF DOCUMENT: dispute_resolution_policy.txt
+================================================================================

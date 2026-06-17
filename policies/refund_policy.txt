@@ -1,0 +1,194 @@
+================================================================================
+DOCUMENT: refund_policy.txt
+POLICY TITLE: Customer Refund and Transaction Reversal Policy
+VERSION: 3.0
+CLASSIFICATION: Internal — Customer Operations / PAYMENTS team
+EFFECTIVE DATE: 2024-01-01
+REVIEW CYCLE: Annual
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PURPOSE
+--------------------------------------------------------------------------------
+This policy defines the conditions, procedures, timelines, and controls governing
+the initiation and processing of refunds and transaction reversals for customers
+of the institution. It establishes eligibility criteria, approval workflows,
+credit timelines, and compliance obligations to ensure accurate, fair, and
+traceable refund processing across all payment channels.
+
+--------------------------------------------------------------------------------
+2. SCOPE
+--------------------------------------------------------------------------------
+- Applies to refund and reversal requests arising from the following scenarios:
+    * Failed transactions where the customer account was debited.
+    * Duplicate debits on the same transaction.
+    * Pending transactions that exceeded resolution thresholds.
+    * Merchant-not-credited scenarios where the refund is due from the institution.
+    * Unauthorized or fraudulent transactions under the Fraud Compensation Framework.
+- Covers payment channels: UPI, IMPS, NEFT, RTGS, CARD, WALLET.
+- Applies to the BankCX AI Agent, PAYMENTS team, REFUNDS team, and FRAUD team.
+
+--------------------------------------------------------------------------------
+3. POLICY RULES
+--------------------------------------------------------------------------------
+3.1 Refund Eligibility Criteria
+  - The customer's account must have been debited at the time of the failed or
+    erroneous transaction.
+  - The refund request must be raised within 90 calendar days of the transaction date.
+  - The customer must be the authenticated sender (sender_customer_id) for the
+    transaction in question.
+  - Refunds are not applicable for:
+      * Transactions that failed due to INSUFFICIENT_BALANCE.
+      * Transactions that failed due to UPI_PIN_INCORRECT (customer error).
+      * Transactions involving INVALID_ACCOUNT where the customer entered incorrect
+        beneficiary details.
+      * Transactions under active fraud investigation until investigation closure.
+
+3.2 Refund Categories and Processing Routes
+  - AUTO-REFUND: Applicable for BANK_TIMEOUT and NETWORK_ERROR failures.
+    Initiated automatically by the PAYMENTS system within T+1.
+  - COMPLAINT-DRIVEN REFUND: Applicable for disputes, pending-to-reversal cases,
+    duplicate debits, and merchant-not-credited scenarios. Initiated upon complaint
+    validation by the PAYMENTS team.
+  - FRAUD-DRIVEN REFUND: Applicable for unauthorized transactions confirmed by
+    the FRAUD team. Governed by the Fraud Compensation Framework. Processed
+    within 7 business days of fraud confirmation.
+
+3.3 Refund Credit Rules
+  - All refunds are credited exclusively to the originating debit account.
+  - Refunds to alternate accounts are not permitted under any circumstances.
+  - If the originating account is closed or blocked, the refund is held pending
+    account reinstatement or compliance clearance.
+  - Partial refunds are not issued for standard failed transaction cases.
+  - For disputes involving partial merchant delivery, partial refunds may be
+    authorized by the OPERATIONS team with supervisor approval.
+
+3.4 Duplicate Debit Refunds
+  - A duplicate debit occurs when two or more debits are recorded for a single
+    authorized transaction.
+  - The agent must verify the transaction records to confirm duplicate debit before
+    initiating a refund request.
+  - One debit is retained as the valid transaction; excess debits are refunded.
+  - The refund for duplicate debits must be processed within 2 business days of
+    confirmation.
+
+3.5 Refund for Merchant-Not-Credited Scenarios
+  - If a customer's account is debited but the merchant has not received the credit,
+    the institution initiates a trace with the payment network.
+  - Pending merchant confirmation for more than 5 business days results in a refund
+    to the customer with a simultaneous debit recovery notice to the merchant.
+  - Merchant-not-credited refunds follow the standard complaint-driven refund process.
+
+3.6 Refund Status Tracking
+  - Each refund is assigned a unique reference_number and linked to the originating
+    txn_id and complaint_id.
+  - Customers may track refund status via the complaint status tracking function.
+  - Refund status transitions: INITIATED → IN_PROGRESS → CREDITED / FAILED.
+
+3.7 Data Access Controls
+  - Refund eligibility and status information is accessible only to the authenticated
+    customer who is the sender of the transaction.
+  - Full account numbers, refund processing codes, and internal reconciliation
+    identifiers must not be shared with the customer.
+  - Resolution notes in the complaint record are for internal use only and must not
+    be disclosed.
+
+--------------------------------------------------------------------------------
+4. CUSTOMER COMMUNICATION GUIDELINES
+--------------------------------------------------------------------------------
+4.1 Refund Acknowledgment
+  - Upon initiating a refund, communicate the expected credit timeline and the
+    complaint or refund reference number.
+  - Example: "A refund has been initiated for your failed transaction. The amount
+    of INR [X] will be credited to your account ending [XXXX] within [N] business
+    days. Your reference number is [complaint_id]."
+
+4.2 Refund Ineligibility Communication
+  - Communicate refund ineligibility clearly and respectfully, with a plain-language
+    explanation.
+  - Example: "As the transaction failed due to incorrect UPI PIN entry, this
+    transaction is not eligible for a refund. Please ensure the correct UPI PIN is
+    used for future transactions."
+
+4.3 Refund Delay Communication
+  - If a refund is delayed beyond the committed SLA, proactively inform the customer
+    and provide an updated timeline.
+  - Example: "We apologize for the delay in processing your refund. Our team is
+    actively working on this. The updated expected credit date is [date]."
+
+4.4 Prohibited Communication
+  - Do not share the internal reconciliation batch number or payment gateway codes.
+  - Do not confirm refund amounts before the duplicate debit or merchant-not-credited
+    claim has been validated.
+  - Do not advise customers to re-initiate transactions while a refund is in progress.
+  - Do not disclose the names or account details of the merchant or beneficiary.
+
+--------------------------------------------------------------------------------
+5. AGENT ACTIONS
+--------------------------------------------------------------------------------
+Step 1: Authenticate the customer and validate ownership of the reported transaction.
+Step 2: Retrieve the transaction record and verify the debit status.
+Step 3: Determine the failure_reason or scenario type (duplicate, pending, merchant).
+Step 4: Validate refund eligibility against Rule 3.1.
+Step 5: Check for existing OPEN or IN_PROGRESS refund complaints for the same txn_id.
+Step 6: If auto-refund eligible — confirm if auto-refund has already been triggered.
+Step 7: If complaint-driven — create a complaint with category = REFUND_DELAY,
+        appropriate priority, and assigned_team = PAYMENTS team.
+Step 8: Communicate the complaint_id and expected refund credit timeline to customer.
+Step 9: If duplicate debit — flag for REFUNDS team review.
+Step 10: Log all actions in the audit_log with the action type and result.
+
+--------------------------------------------------------------------------------
+6. ESCALATION CONDITIONS
+--------------------------------------------------------------------------------
+- Auto-refund not credited within T+1 business day → Escalate to PAYMENTS team.
+  Priority: HIGH.
+- Refund amount >= 50,000 INR not credited within 3 business days → Escalate to
+  REFUNDS team and notify Supervisor. Priority: HIGH.
+- Fraud-driven refund not processed within 7 business days of fraud confirmation →
+  Escalate to FRAUD team leadership. Priority: CRITICAL.
+- Customer disputes the refund amount or eligibility decision → Escalate to the
+  OPERATIONS team. Priority: MEDIUM.
+- Refund to a closed or blocked account → Escalate to OPERATIONS team.
+  Priority: HIGH.
+
+--------------------------------------------------------------------------------
+7. RESOLUTION SLA
+--------------------------------------------------------------------------------
+- Auto-Refund (BANK_TIMEOUT / NETWORK_ERROR): T+1 business day.
+- Complaint-Driven Refund (standard): 3–5 business days from complaint validation.
+- Duplicate Debit Refund: 2 business days from debit confirmation.
+- Merchant-Not-Credited Refund: 5–7 business days after merchant trace.
+- Fraud-Driven Refund: 7 business days from fraud confirmation.
+- Refund complaint acknowledgment: Within 1 business hour.
+- Escalated refund resolution: Within 3 business days of escalation.
+
+--------------------------------------------------------------------------------
+8. EXCEPTIONS
+--------------------------------------------------------------------------------
+- Refunds for transactions under active AML/CFT investigation are deferred until
+  the investigation conclusion.
+- International transactions and cross-border payments follow extended SLAs as per
+  correspondent banking agreements.
+- Refund requests older than 90 calendar days require senior management approval
+  and are not guaranteed.
+- Refunds to accounts with a BLOCKED or suspended status require compliance
+  clearance before processing.
+
+--------------------------------------------------------------------------------
+9. COMPLIANCE NOTES
+--------------------------------------------------------------------------------
+- This policy is consistent with RBI's framework on customer protection for
+  unauthorized electronic transactions and grievance redressal.
+- All refund actions, including automated refunds, must be logged in the audit_log
+  with timestamp, customer_id, txn_id, action, and result.
+- The REFUNDS team must perform daily reconciliation of all refunds
+  processed to ensure accuracy and prevent duplicate refund credits.
+- Refund data and associated complaint records must be retained for a minimum of
+  5 years for audit and regulatory inspection purposes.
+- Any refund exceeding INR 200,000 requires dual authorization from two
+  authorized PAYMENTS team officers.
+
+================================================================================
+END OF DOCUMENT: refund_policy.txt
+================================================================================

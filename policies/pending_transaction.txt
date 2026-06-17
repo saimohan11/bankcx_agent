@@ -1,0 +1,190 @@
+================================================================================
+DOCUMENT: pending_transaction.txt
+POLICY TITLE: Pending Transaction Resolution Policy
+VERSION: 1.8
+CLASSIFICATION: Internal — Customer Operations
+EFFECTIVE DATE: 2024-01-01
+REVIEW CYCLE: Bi-Annual
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PURPOSE
+--------------------------------------------------------------------------------
+This policy establishes the procedures for managing, monitoring, and resolving
+transactions in a PENDING state across all payment channels supported by the
+institution. It defines thresholds for acceptable pending durations, agent
+response protocols, and conditions under which a pending transaction is
+escalated or force-reversed.
+
+--------------------------------------------------------------------------------
+2. SCOPE
+--------------------------------------------------------------------------------
+- Applies to all transactions with status = PENDING across the following channels:
+  UPI, IMPS, NEFT, RTGS, CARD, and WALLET.
+- Covers both Customer-to-Customer (C2C) and Customer-to-Merchant (C2M)
+  payment types.
+- Applicable to the BankCX AI Agent, PAYMENTS team, and
+  OPERATIONS team (for inter-bank pending cases).
+- Does not apply to transactions that have already transitioned to SUCCESS,
+  FAILED, or REVERSED status.
+
+--------------------------------------------------------------------------------
+3. POLICY RULES
+--------------------------------------------------------------------------------
+3.1 Pending State Definition
+  - A transaction is considered PENDING when it has been initiated and debited
+    from the sender's account but has not yet been confirmed as credited to the
+    beneficiary account.
+  - Pending status may arise due to: inter-bank settlement delays, network
+    intermediary holds, regulatory checks, or merchant processing delays.
+
+3.2 Channel-Specific Pending Thresholds
+  - UPI: Pending beyond 1 hour is considered overdue. Eligible for complaint.
+  - IMPS: Pending beyond 2 hours is considered overdue. Eligible for complaint.
+  - NEFT: Pending beyond the next available NEFT settlement batch (max 2 hours
+    during banking hours) is considered overdue.
+  - RTGS: Pending beyond 30 minutes during RTGS operating hours is overdue.
+  - CARD: Pending beyond 3 business days (authorization hold) is overdue.
+  - WALLET: Pending beyond 1 business day is considered overdue.
+
+3.3 Complaint Eligibility for Pending Transactions
+  - A complaint may be raised for a PENDING transaction only if it has exceeded
+    the channel-specific overdue threshold defined in Rule 3.2.
+  - If within the normal processing window, the agent must advise the customer
+    to wait and confirm the expected resolution time.
+  - If overdue, raise a complaint with category = PENDING_TRANSACTION and
+    priority based on amount and channel.
+
+3.4 Priority Assignment for Pending Complaints
+  - Amount >= 100,000 INR (or equivalent): Priority = HIGH.
+  - Amount >= 10,000 INR and < 100,000 INR: Priority = MEDIUM.
+  - Amount < 10,000 INR: Priority = LOW.
+  - RTGS transactions regardless of amount: Priority = HIGH (time-critical channel).
+
+3.5 Auto-Reversal Eligibility
+  - UPI transactions pending beyond 24 hours are eligible for auto-reversal.
+  - IMPS transactions pending beyond 48 hours are eligible for auto-reversal.
+  - NEFT/RTGS transactions pending beyond 2 business days require manual
+    inter-bank coordination before reversal.
+  - Card authorization holds are released automatically after 7 calendar days
+    if not captured by the merchant.
+  - Wallet pending transactions beyond 2 business days are escalated to the
+    PAYMENTS team for forced settlement or reversal.
+
+3.6 Data Access Controls
+  - The agent must verify that the querying customer is the sender (sender_customer_id)
+    of the pending transaction.
+  - The beneficiary's full account details must not be disclosed to the sender.
+  - Internal processing notes and correspondent bank identifiers must not be
+    shared with the customer.
+  - Reference numbers (reference_number) may be shared with the customer for
+    their records only.
+
+3.7 Transaction Reversal Rules
+  - Reversals must only be initiated after the pending threshold is exceeded
+    and no successful credit confirmation is received.
+  - Reversals are credited to the original sender account only.
+  - No alternative credit account is permitted for pending transaction reversals.
+  - Once a reversal is initiated, the transaction status transitions to REVERSED.
+
+--------------------------------------------------------------------------------
+4. CUSTOMER COMMUNICATION GUIDELINES
+--------------------------------------------------------------------------------
+4.1 Within Normal Processing Window
+  - Inform the customer of the expected settlement time specific to the channel.
+  - Example: "Your NEFT transaction is currently being processed by the settlement
+    network. NEFT transactions are typically completed within the next settlement
+    batch, which is expected by [time]. Please check back then."
+  - Advise the customer not to re-initiate the transaction to avoid duplicate debits.
+
+4.2 Overdue Pending (Post-Threshold)
+  - Acknowledge the delay and assure the customer of active investigation.
+  - Example: "I can see your transaction has been pending longer than expected.
+    I've raised a complaint on your behalf with reference number [complaint_id].
+    Our team will resolve this within [SLA timeframe]."
+
+4.3 Reversal Communication
+  - Confirm the reversal initiation and expected credit timeline.
+  - Example: "A reversal has been initiated for your pending transaction. The
+    amount will be credited back to your account within [N] business days."
+
+4.4 Prohibited Communication
+  - Do not share beneficiary account details or balance information.
+  - Do not advise the customer to contact the beneficiary's bank directly unless
+    the OPERATIONS team has specifically authorized this.
+  - Do not promise same-day resolution for NEFT/RTGS inter-bank pending cases.
+  - Do not expose internal settlement batch IDs or correspondent bank details.
+
+--------------------------------------------------------------------------------
+5. AGENT ACTIONS
+--------------------------------------------------------------------------------
+Step 1: Authenticate the customer and confirm their identity.
+Step 2: Retrieve the transaction using the txn_id provided by the customer.
+Step 3: Validate sender_customer_id matches the authenticated customer.
+Step 4: Confirm the transaction status = PENDING.
+Step 5: Identify the payment_channel and calculate time elapsed since txn_date.
+Step 6: Compare elapsed time against channel-specific threshold (Rule 3.2).
+Step 7: If within threshold — communicate expected processing time. No complaint.
+Step 8: If overdue — determine priority based on amount and channel (Rule 3.4).
+Step 9: Check for existing OPEN or IN_PROGRESS complaints for the same txn_id.
+Step 10: If no duplicate — create complaint with correct category, priority,
+         and assigned_team.
+Step 11: Communicate complaint_id and resolution SLA to the customer.
+Step 12: If auto-reversal eligible — flag transaction for the PAYMENTS team.
+Step 13: Log all actions in audit_log.
+
+--------------------------------------------------------------------------------
+6. ESCALATION CONDITIONS
+--------------------------------------------------------------------------------
+- Pending transaction involving amount >= 100,000 INR and overdue by more than
+  4 hours → Escalate immediately to PAYMENTS team. Priority: HIGH.
+- RTGS pending beyond 1 business day → Escalate to OPERATIONS team.
+  Priority: CRITICAL.
+- Customer indicates the beneficiary has also not received the funds and is
+  complaining → Escalate to OPERATIONS team. Priority: HIGH.
+- Pending transaction associated with a merchant that has 3+ similar pending
+  complaints in the same day → Escalate to FRAUD team. Priority: HIGH.
+- Auto-reversal not completed within SLA → Escalate to PAYMENTS team.
+  Priority: HIGH.
+
+--------------------------------------------------------------------------------
+7. RESOLUTION SLA
+--------------------------------------------------------------------------------
+- UPI Pending (overdue): Resolution or reversal within 1 business day.
+- IMPS Pending (overdue): Resolution or reversal within 2 business days.
+- NEFT Pending (overdue): Resolution or reversal within 2 business days.
+- RTGS Pending (overdue): Resolution or reversal within 1 business day.
+- CARD Authorization Hold: Auto-release within 7 calendar days.
+- WALLET Pending (overdue): Resolution within 2 business days.
+- Complaint acknowledgment: Within 1 business hour.
+- Full complaint closure: Within 7 calendar days for standard cases.
+- High-priority escalations: Initial action within 4 business hours.
+
+--------------------------------------------------------------------------------
+8. EXCEPTIONS
+--------------------------------------------------------------------------------
+- Transactions pending due to regulatory holds (e.g., AML checks) cannot be
+  reversed until the compliance review is complete.
+- International SWIFT or cross-border transactions are subject to correspondent
+  bank timelines and may exceed standard SLAs.
+- Transactions pending due to a declared system outage are handled under the
+  System Outage Compensation Policy.
+- Merchant settlement pending cases may require merchant cooperation and are
+  governed by the Merchant Dispute Policy.
+
+--------------------------------------------------------------------------------
+9. COMPLIANCE NOTES
+--------------------------------------------------------------------------------
+- Pending transaction handling aligns with NPCI guidelines for UPI and IMPS
+  dispute management and RBI circular on failed/pending digital transactions.
+- RTGS/NEFT pending cases are governed by RBI's Real-Time Gross Settlement and
+  National Electronic Funds Transfer operating guidelines.
+- All agent actions must be recorded in the audit_log, including read and write
+  operations on transaction and complaint records.
+- Customer consent is not required for initiating a reversal after the overdue
+  threshold is crossed, but the customer must be notified promptly.
+- Audit records for pending transaction complaints must be retained for 5 years.
+
+================================================================================
+END OF DOCUMENT: pending_transaction.txt
+================================================================================

@@ -1,0 +1,213 @@
+================================================================================
+DOCUMENT: escalation_policy.txt
+POLICY TITLE: Customer Complaint Escalation Policy
+VERSION: 2.3
+CLASSIFICATION: Internal — Customer Operations / Quality Assurance
+EFFECTIVE DATE: 2024-01-01
+REVIEW CYCLE: Annual
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PURPOSE
+--------------------------------------------------------------------------------
+This policy defines the escalation framework for customer complaints and service
+requests that cannot be resolved at the first point of contact or have breached
+defined resolution SLAs. It establishes the conditions, pathways, ownership, and
+communication standards for escalating complaints to specialist teams, senior
+management, and regulatory channels where required.
+
+--------------------------------------------------------------------------------
+2. SCOPE
+--------------------------------------------------------------------------------
+- Applies to all complaints raised through the BankCX digital support platform
+  across all supported customer scenarios.
+- Covers escalation pathways for the following complaint statuses:
+  OPEN, IN_PROGRESS, WAITING_CUSTOMER, and ESCALATED.
+- Applicable to the BankCX AI Agent, first-line support team, specialist
+  operations teams, and senior management.
+- Covers both agent-initiated escalations and customer-requested escalations.
+
+--------------------------------------------------------------------------------
+3. POLICY RULES
+--------------------------------------------------------------------------------
+3.1 Escalation Triggers
+  3.1.1 SLA-Based Escalation (Automatic)
+    - Complaint not acknowledged within 1 business hour of creation → Escalate
+      to CUSTOMER_SUPPORT team.
+    - Complaint in OPEN status for more than 24 business hours without update →
+      Escalate to OPERATIONS team.
+    - Complaint in IN_PROGRESS status beyond defined category SLA without resolution →
+      Escalate to OPERATIONS team.
+    - Complaint in ESCALATED status for more than 5 business days without closure →
+      Escalate to OPERATIONS team.
+
+  3.1.2 Risk-Based Escalation (Immediate)
+    - Fraud or unauthorized transaction complaint → Immediately escalate to
+      FRAUD team. No delay permitted.
+    - ACCOUNT_BLOCKED failure reason on active transaction → Escalate to
+      OPERATIONS team within 2 business hours.
+    - Complaint involving a transaction amount >= 200,000 INR → Mandatory
+      escalation to OPERATIONS team.
+    - Three or more complaints from the same customer within 7 calendar days →
+      Escalate to CUSTOMER_SUPPORT team for pattern review.
+    - Complaint involving suspected data breach or unauthorized data access →
+      Escalate immediately to OPERATIONS team.
+
+  3.1.3 Customer-Requested Escalation
+    - If a customer explicitly requests to speak with a senior officer or
+      escalate their complaint, the agent must:
+        * Log the escalation request in the complaint record.
+        * Transition complaint status to ESCALATED.
+        * Assign to the CUSTOMER_SUPPORT team.
+        * Communicate the escalation reference and expected response timeline.
+    - Customer escalation requests cannot be denied or deferred by the AI agent.
+
+3.2 Escalation Levels
+  - LEVEL 1 — First-Line Support (BankCX AI Agent / Front-line Team):
+    Standard complaint intake, acknowledgment, and routine resolution.
+    Resolution SLA: Per individual policy (e.g., UPI failed, pending, refund).
+
+  - LEVEL 2 — Specialist Operations Team:
+    OPERATIONS team, PAYMENTS team, REFUNDS team, FRAUD team, CUSTOMER_SUPPORT team.
+    Triggered by: SLA breach, complex dispute, high-value transaction,
+    risk-triggered escalation.
+
+  - LEVEL 3 — OPERATIONS team (Senior Escalation):
+    OPERATIONS team.
+    Triggered by: Level 2 SLA breach, unresolved escalated complaints,
+    regulatory-sensitive matters, amount >= 200,000 INR disputes.
+
+  - LEVEL 4 — Regulatory / External Escalation:
+    Banking Ombudsman, Regulatory Complaint Portal.
+    Triggered by: Complaint unresolved beyond 30 calendar days, customer
+    exercising statutory right to external redressal.
+
+3.3 Complaint Status During Escalation
+  - When a complaint is escalated, its status must transition to ESCALATED.
+  - An ESCALATED complaint must not be transitioned to RESOLVED without the
+    approving team's confirmation.
+  - Complaint status transitions must follow the defined state machine:
+      OPEN → IN_PROGRESS → ESCALATED → IN_PROGRESS → RESOLVED → CLOSED
+  - Invalid or retrograde status transitions are not permitted by the system.
+
+3.4 Escalation Ownership
+  - The escalating agent or team remains the complaint owner until formal
+    handover is acknowledged by the receiving escalation team.
+  - Escalation handover must be documented in the complaint's resolution_notes.
+  - The CUSTOMER_SUPPORT team must provide an updated resolution ETA within 2 business
+    hours of receiving the escalated complaint.
+
+3.5 Prohibition on Unauthorized Escalation Denial
+  - The AI agent must never deny a customer's explicit request for escalation.
+  - The agent must never attempt to close or resolve a complaint to avoid
+    triggering a legitimate escalation.
+  - Manipulating complaint status to suppress escalation is a policy violation
+    subject to audit review.
+
+3.6 Data Access During Escalation
+  - Escalating teams must have read access to the full complaint record including
+    resolution_notes.
+  - Customers must not be given access to internal escalation notes, risk scores,
+    fraud investigation details, or other customers' data.
+  - Audit log access during escalation is restricted to authorized internal teams.
+
+--------------------------------------------------------------------------------
+4. CUSTOMER COMMUNICATION GUIDELINES
+--------------------------------------------------------------------------------
+4.1 Escalation Acknowledgment
+  - Inform the customer immediately when their complaint is being escalated.
+  - Example: "Your complaint [complaint_id] has been escalated to our specialist
+    team for priority resolution. You will receive an update within [N] business
+    hours / days."
+
+4.2 Escalation Progress Updates
+  - Provide status updates at a minimum of every 48 business hours while
+    the complaint is in ESCALATED status.
+  - Example: "We wanted to update you that your escalated complaint [complaint_id]
+    is currently under review by our [Team Name]. We expect to provide a
+    resolution by [date]."
+
+4.3 Regulatory Escalation Advisory
+  - If a complaint has been unresolved for 30 calendar days, proactively inform
+    the customer of their right to escalate to the Banking Ombudsman.
+  - Example: "We sincerely apologize for the delay in resolving your complaint.
+    As this complaint has remained unresolved for 30 days, you have the right to
+    escalate this matter to the Banking Ombudsman. We can provide you with the
+    relevant contact details."
+
+4.4 Prohibited Communication During Escalation
+  - Do not share internal escalation routing details, risk scores, or fraud
+    investigation findings.
+  - Do not promise a specific resolution outcome before the escalation team
+    has completed its review.
+  - Do not disclose the names or contact details of the senior officers
+    handling the escalation unless explicitly authorized.
+
+--------------------------------------------------------------------------------
+5. AGENT ACTIONS
+--------------------------------------------------------------------------------
+Step 1: Identify the escalation trigger (SLA breach, risk-based, or customer request).
+Step 2: Validate the complaint record and current status.
+Step 3: Transition the complaint status to ESCALATED.
+Step 4: Update the assigned_team to the appropriate escalation team per Rule 3.2.
+Step 5: Update the priority field as required (e.g., HIGH or CRITICAL).
+Step 6: Document the escalation reason in the resolution_notes field.
+Step 7: Notify the receiving escalation team via the defined notification channel.
+Step 8: Communicate the escalation reference and updated timeline to the customer.
+Step 9: Log the escalation action in audit_log with timestamp, customer_id,
+        complaint_id, escalation level, and assigned team.
+Step 10: Monitor for escalation acknowledgment from the receiving team within 2
+         business hours.
+
+--------------------------------------------------------------------------------
+6. ESCALATION CONDITIONS (SUMMARY TABLE)
+--------------------------------------------------------------------------------
+  Scenario                            | Level | Team               | Priority
+  -------------------------------------------|--------|--------------------|----------
+  FRAUD_CHECK_FAILED complaint         | 2     | FRAUD team         | CRITICAL
+  UNAUTHORIZED_TRANSACTION (access)   | 2     | FRAUD team         | CRITICAL
+  ACCOUNT_BLOCKED (active txn)        | 2     | OPERATIONS team    | HIGH
+  Amount >= 200,000 INR               | 3     | OPERATIONS team | HIGH
+  SLA breach (standard complaint)     | 2     | OPERATIONS team    | HIGH
+  Customer-requested escalation       | 2     | CUSTOMER_SUPPORT team    | MEDIUM
+  3+ complaints in 7 days             | 2     | CUSTOMER_SUPPORT team            | MEDIUM
+  Data breach / unauthorized access   | 2     | OPERATIONS team| CRITICAL
+  Unresolved beyond 30 days           | 4     | OPERATIONS team      | CRITICAL
+
+--------------------------------------------------------------------------------
+7. RESOLUTION SLA FOR ESCALATED COMPLAINTS
+--------------------------------------------------------------------------------
+- Level 2 Escalation acknowledgment: Within 2 business hours.
+- Level 2 Resolution: Within 3–5 business days of escalation.
+- Level 3 Escalation acknowledgment: Within 1 business hour.
+- Level 3 Resolution: Within 2–3 business days of escalation.
+- Level 4 (Regulatory): Governed by Banking Ombudsman timelines.
+- FRAUD team initial response: Within 4 business hours.
+- OPERATIONS team (security escalation) initial response: Within 1 business hour.
+
+--------------------------------------------------------------------------------
+8. EXCEPTIONS
+--------------------------------------------------------------------------------
+- Complaints subject to active regulatory investigation may not be escalated to
+  Level 4 without prior OPERATIONS team approval.
+- Escalations involving cross-border or international transactions may require
+  extended SLAs based on correspondent bank cooperation.
+- System outage-related complaints follow the System Outage Escalation Protocol
+  and may have different routing rules.
+
+--------------------------------------------------------------------------------
+9. COMPLIANCE NOTES
+--------------------------------------------------------------------------------
+- This policy aligns with the RBI Banking Ombudsman Scheme and the Institution's
+  internal grievance redressal framework.
+- All escalation actions and status transitions must be recorded in the audit_log
+  to provide a complete, tamper-evident audit trail.
+- The OPERATIONS team must maintain a register of all Level 3 and Level 4
+  escalations for monthly review and regulatory reporting.
+- Failure to escalate a qualifying complaint within the defined trigger threshold
+  is a compliance breach subject to internal disciplinary review.
+- All escalated complaint records must be retained for 7 years.
+
+================================================================================
+END OF DOCUMENT: escalation_policy.txt
+================================================================================
